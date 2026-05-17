@@ -1,0 +1,255 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f2eb;
+  --panel: rgba(255, 255, 255, 0.94);
+  --ink: #26221d;
+  --muted: #74695d;
+  --accent: #8a5a44;
+  --accent-strong: #734631;
+  --line: #7f5b36;
+  --board: #d9ad71;
+  --shadow: 0 14px 32px rgba(79, 55, 30, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family:
+    "Microsoft YaHei",
+    "PingFang SC",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.app-shell {
+  width: min(1100px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.hero {
+  margin-bottom: 28px;
+}
+
+.eyebrow,
+.label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.subtitle,
+.message {
+  margin: 0;
+  color: var(--muted);
+}
+
+.panel {
+  border: 1px solid rgba(115, 70, 49, 0.1);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.lobby,
+#waiting-room {
+  max-width: 560px;
+  padding: 28px;
+}
+
+button,
+input {
+  border-radius: 14px;
+  border: 1px solid rgba(115, 70, 49, 0.16);
+  font: inherit;
+}
+
+button {
+  padding: 14px 18px;
+  cursor: pointer;
+  background: white;
+  color: var(--ink);
+}
+
+button.primary,
+#restart-btn {
+  color: white;
+  background: var(--accent);
+}
+
+button:hover {
+  border-color: rgba(115, 70, 49, 0.34);
+}
+
+button.primary:hover,
+#restart-btn:hover {
+  background: var(--accent-strong);
+}
+
+.divider {
+  position: relative;
+  margin: 18px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.divider::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid rgba(115, 70, 49, 0.12);
+}
+
+.divider span {
+  position: relative;
+  padding: 0 12px;
+  background: #fbf8f3;
+}
+
+.join-row {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  text-transform: uppercase;
+}
+
+.room-code {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.room-code.compact {
+  font-size: 22px;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.status-panel {
+  padding: 22px;
+}
+
+.status-card {
+  margin-top: 22px;
+}
+
+.stone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stone-preview {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.stone-preview.black {
+  background: #1e1c1b;
+}
+
+.stone-preview.white {
+  background: #faf7f2;
+}
+
+.board-panel {
+  padding: 22px;
+  width: fit-content;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(15, 34px);
+  grid-template-rows: repeat(15, 34px);
+  padding: 17px;
+  background: #d8ad74;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(82, 49, 21, 0.18);
+}
+
+.cell {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cell:hover {
+  background: transparent;
+}
+
+.cell::before,
+.cell::after {
+  content: "";
+  position: absolute;
+  background: var(--line);
+}
+
+.cell::before {
+  top: 16px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.cell::after {
+  top: 0;
+  left: 16px;
+  width: 1px;
+  height: 100%;
+}
+
+.cell .stone {
+  position: absolute;
+  z-index: 1;
+  inset: 5px;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
+}
+
+.cell .stone.black {
+  background: #1c1a19;
+}
+
+.cell .stone.white {
+  background: #f7f4ef;
+  border: 1px solid rgba(28, 26, 25, 0.22);
+}
+
+.cell.winning .stone {
+  outline: 3px solid #d95d39;
+}
+
+.hidden {
+  display: none !important;
+}
