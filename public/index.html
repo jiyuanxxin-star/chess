@@ -28,12 +28,14 @@
         <p class="label">房间码</p>
         <div class="room-code" id="room-code-display"></div>
         <p class="message">等待另一位玩家加入…</p>
+        <button id="copy-link-btn" class="secondary">复制邀请链接</button>
       </section>
 
       <section class="game-layout hidden" id="game">
         <aside class="panel status-panel">
           <p class="label">当前房间</p>
           <div class="room-code compact" id="active-room-code"></div>
+          <button id="copy-active-link-btn" class="secondary">复制邀请链接</button>
           <div class="status-card">
             <p class="label">你的棋子</p>
             <div class="stone-row">
@@ -44,7 +46,9 @@
           <div class="status-card">
             <p class="label">状态</p>
             <strong id="turn-text">等待开始</strong>
+            <p class="inline-note hidden" id="action-note"></p>
           </div>
+          <button id="undo-btn" class="secondary hidden">申请悔棋</button>
           <button id="restart-btn" class="hidden">再来一局</button>
         </aside>
 
@@ -53,6 +57,18 @@
         </section>
       </section>
     </main>
+
+    <div class="modal-backdrop hidden" id="undo-modal">
+      <div class="modal-card">
+        <p class="label">悔棋请求</p>
+        <h2 id="undo-modal-title">对方想悔棋</h2>
+        <p class="message">同意后会撤回上一手。</p>
+        <div class="modal-actions">
+          <button id="reject-undo-btn">拒绝</button>
+          <button id="accept-undo-btn" class="primary">同意</button>
+        </div>
+      </div>
+    </div>
 
     <script src="/socket.io/socket.io.js"></script>
     <script src="/app.js"></script>

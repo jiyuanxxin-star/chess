@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createBoard, getWinningLine } = require("../server");
+const { createBoard, getWinningLine, resetRoom } = require("../server");
 
 test("detects horizontal win", () => {
   const board = createBoard();
@@ -28,4 +28,24 @@ test("returns null when there is no win", () => {
   const board = createBoard();
   for (let col = 0; col < 4; col += 1) board[0][col] = "black";
   assert.equal(getWinningLine(board, 0, 2, "black"), null);
+});
+
+test("resetRoom clears move history and pending undo request", () => {
+  const room = {
+    players: [{ id: "a", color: "black" }, { id: "b", color: "white" }],
+    board: createBoard(),
+    currentTurn: "white",
+    status: "finished",
+    winner: "black",
+    moves: [{ row: 1, col: 1, color: "black" }],
+    pendingUndoRequest: "a"
+  };
+
+  resetRoom(room);
+
+  assert.equal(room.status, "playing");
+  assert.equal(room.currentTurn, "black");
+  assert.equal(room.winner, null);
+  assert.deepEqual(room.moves, []);
+  assert.equal(room.pendingUndoRequest, null);
 });

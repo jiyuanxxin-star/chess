@@ -91,6 +91,15 @@ button.primary,
   background: var(--accent);
 }
 
+button.secondary {
+  width: 100%;
+  margin-top: 18px;
+}
+
+#copy-active-link-btn {
+  margin-top: 14px;
+}
+
 button:hover {
   border-color: rgba(115, 70, 49, 0.34);
 }
@@ -155,6 +164,12 @@ input {
 
 .status-card {
   margin-top: 22px;
+}
+
+.inline-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .stone-row {
@@ -237,6 +252,11 @@ input {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
 }
 
+.cell.last-move .stone {
+  outline: 2px solid #d95d39;
+  outline-offset: 2px;
+}
+
 .cell .stone.black {
   background: #1c1a19;
 }
@@ -246,10 +266,55 @@ input {
   border: 1px solid rgba(28, 26, 25, 0.22);
 }
 
+.cell.preview-black:hover,
+.cell.preview-white:hover {
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.cell.preview-black:hover {
+  background:
+    radial-gradient(circle at center, rgba(28, 26, 25, 0.42) 0 11px, transparent 12px);
+}
+
+.cell.preview-white:hover {
+  background:
+    radial-gradient(circle at center, rgba(247, 244, 239, 0.86) 0 11px, transparent 12px);
+}
+
 .cell.winning .stone {
   outline: 3px solid #d95d39;
 }
 
 .hidden {
   display: none !important;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(25, 20, 16, 0.32);
+}
+
+.modal-card {
+  width: min(360px, 100%);
+  padding: 24px;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 20px 50px rgba(25, 20, 16, 0.2);
+}
+
+.modal-card h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
 }

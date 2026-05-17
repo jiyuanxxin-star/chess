@@ -31,6 +31,7 @@ function serializeRoom(room, socketId) {
     currentTurn: room.currentTurn,
     status: room.status,
     winner: room.winner,
+    moveCount: room.moves.length,
     playerColor: player?.color ?? null,
     playerCount: room.players.length
   };
@@ -85,6 +86,8 @@ function resetRoom(room) {
   room.currentTurn = "black";
   room.status = room.players.length === 2 ? "playing" : "waiting";
   room.winner = null;
+  room.moves = [];
+  room.pendingUndoRequest = null;
 }
 
 io.on("connection", (socket) => {
@@ -102,7 +105,9 @@ io.on("connection", (socket) => {
       currentTurn: "black",
       board: createBoard(),
       status: "waiting",
-      winner: null
+      winner: null,
+      moves: [],
+      pendingUndoRequest: null
     };
 
     rooms.set(code, room);
@@ -153,6 +158,7 @@ io.on("connection", (socket) => {
     }
 
     room.board[row][col] = player.color;
+    room.moves.push({ row, col, color: player.color });
     const winningLine = getWinningLine(room.board, row, col, player.color);
 
     io.to(room.code).emit("move_made", {
@@ -173,6 +179,66 @@ io.on("connection", (socket) => {
     }
 
     room.currentTurn = player.color === "black" ? "white" : "black";
+  });
+
+  socket.on("request_undo", () => {
+    const room = findRoomBySocketId(socket.id);
+    if (
+      !room ||
+      room.status !== "playing" ||
+      room.players.length !== 2 ||
+      room.moves.length === 0 ||
+      room.pendingUndoRequest
+    ) {
+      return;
+    }
+
+    const requester = room.players.find((player) => player.id === socket.id);
+    if (!requester) return;
+
+    const lastMove = room.moves[room.moves.length - 1];
+    if (!lastMove || lastMove.color !== requester.color) return;
+
+    room.pendingUndoRequest = requester.id;
+    socket.emit("undo_request_sent");
+
+    const opponent = room.players.find((player) => player.id !== socket.id);
+    if (opponent) {
+      io.to(opponent.id).emit("undo_requested", {
+        requesterColor: requester.color
+      });
+    }
+  });
+
+  socket.on("respond_undo", ({ accepted } = {}) => {
+    const room = findRoomBySocketId(socket.id);
+    if (!room || !room.pendingUndoRequest) return;
+
+    const requesterId = room.pendingUndoRequest;
+    const requester = room.players.find((player) => player.id === requesterId);
+    const responder = room.players.find((player) => player.id === socket.id);
+    if (!requester || !responder || requester.id === responder.id) return;
+
+    room.pendingUndoRequest = null;
+
+    if (!accepted) {
+      io.to(requester.id).emit("undo_rejected");
+      return;
+    }
+
+    const lastMove = room.moves.pop();
+    if (!lastMove) return;
+
+    room.board[lastMove.row][lastMove.col] = null;
+    room.currentTurn = lastMove.color;
+    room.status = "playing";
+    room.winner = null;
+
+    io.to(room.code).emit("undo_applied", {
+      board: room.board,
+      currentTurn: room.currentTurn,
+      undoneMove: lastMove
+    });
   });
 
   socket.on("restart_game", () => {
